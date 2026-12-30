@@ -4,6 +4,7 @@ import type { StoredContentPart } from './types/content';
 import type { SearchResultData } from './types/web';
 import type { A2ADroppedFileReason } from './a2a';
 import type { FunctionTool } from './types/tools';
+import type { PlacedFile } from './placeholders';
 import type { TFile } from './types/files';
 import {
   CODE_ENVIRONMENT_MODES,
@@ -1150,7 +1151,12 @@ export const tMessageTriggerSchema = z.object({
 export type TMessageTrigger = z.infer<typeof tMessageTriggerSchema>;
 
 /** Text that a plugin gave the model along with a message. Only the server writes it. */
-export const pluginNoteSchema = z.object({ plugin: z.string(), text: z.string() });
+export const pluginNoteSchema = z.object({
+  plugin: z.string(),
+  text: z.string(),
+  /** Said as the chat started, so it counts for every branch of the chat. */
+  isStart: z.boolean().optional(),
+});
 
 export type PluginNote = z.infer<typeof pluginNoteSchema>;
 
@@ -1379,7 +1385,7 @@ export type TMessage = z.input<typeof tMessageSchema> & {
   hasCheckpointSummary?: boolean;
   children?: TMessage[];
   content?: StoredContentPart[];
-  files?: Partial<TFile>[];
+  files?: (Partial<TFile> & PlacedFile)[];
   depth?: number;
   siblingIndex?: number;
   attachments?: TAttachment[];
